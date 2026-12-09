@@ -122,7 +122,8 @@ void colocarParesEEmbaralhar(Jogo *jogo) {
     jogo->pontos = 0;
 }
 
-// mostra o tabuleiro, as posicoes primeiraAberta e segundaAberta (de 1 em diante) aparecem abertas
+// mostra o tabuleiro, carta fechada aparece como [?] com o numero dela ao lado
+// as posicoes primeiraAberta e segundaAberta (de 1 em diante) aparecem com a figura
 void mostrarPontosEMatriz(Jogo *jogo, int primeiraAberta, int segundaAberta) {
     int linha, coluna, numeroDaCarta;
     printf("Pontos: %d\n\n", jogo->pontos);
@@ -130,11 +131,11 @@ void mostrarPontosEMatriz(Jogo *jogo, int primeiraAberta, int segundaAberta) {
         for (coluna = 0; coluna < jogo->colunas; coluna++) {
             numeroDaCarta = linha * jogo->colunas + coluna + 1;
             if (numeroDaCarta == primeiraAberta || numeroDaCarta == segundaAberta) {
-                printf("%3c ", 'A' + jogo->matrizDeCartas[linha][coluna].figura);
+                printf("%2d[%c] ", numeroDaCarta, 'A' + jogo->matrizDeCartas[linha][coluna].figura);
             } else if (jogo->matrizDeCartas[linha][coluna].encontrada) {
-                printf(" -- ");
+                printf("  --  ");
             } else {
-                printf("%3d ", numeroDaCarta);
+                printf("%2d[?] ", numeroDaCarta);
             }
         }
         printf("\n");
@@ -237,15 +238,37 @@ int pedirNumeroDaCarta(Jogo *jogo, int primeiraCartaEscolhida) {
     }
 }
 
-// espera o usuario apertar Enter
-void esperarJogadorApertarEnter(void) {
-    printf("Pressione Enter para continuar");
-    descartarRestoDaLinhaDigitada();
+// espera o Enter, devolve 1 para continuar, 0 se digitou 0 (menu) ou -1 se digitou -1 (sair)
+int esperarEnterOuMenuOuSair(void) {
+    char textoDigitado[10];
+    char caractere;
+    int tamanho, resultadoDoScanf;
+    printf("Pressione Enter para continuar (0 menu, -1 sair): ");
+    tamanho = 0;
+    resultadoDoScanf = scanf("%c", &caractere);
+    while (resultadoDoScanf == 1 && caractere != '\n') {
+        if (tamanho < 9) {
+            textoDigitado[tamanho] = caractere;
+            tamanho++;
+        }
+        resultadoDoScanf = scanf("%c", &caractere);
+    }
+    if (resultadoDoScanf != 1 && tamanho == 0) {
+        return -1;
+    }
+    if (tamanho == 1 && textoDigitado[0] == '0') {
+        return 0;
+    }
+    if (tamanho == 2 && textoDigitado[0] == '-' && textoDigitado[1] == '1') {
+        return -1;
+    }
+    return 1;
 }
 
 // joga uma rodada (duas cartas), devolve 1 para continuar, 0 para ir ao menu ou -1 para sair
 int jogarUmaRodada(Jogo *jogo) {
     int primeiraCarta, segundaCarta, linhaPrimeira, colunaPrimeira, linhaSegunda, colunaSegunda;
+    int escolhaNaPausa;
     esconderCartasPulandoLinhas();
     mostrarPontosEMatriz(jogo, 0, 0);
     primeiraCarta = pedirNumeroDaCarta(jogo, 0);
@@ -274,9 +297,9 @@ int jogarUmaRodada(Jogo *jogo) {
         printf("Errou! -1 ponto\n");
         jogo->pontos--;
     }
-    esperarJogadorApertarEnter();
     salvarJogoNoArquivo(jogo);
-    return 1;
+    escolhaNaPausa = esperarEnterOuMenuOuSair();
+    return escolhaNaPausa;
 }
 
 // repete as rodadas ate acabar, devolve 1 (jogar de novo), 0 (menu) ou -1 (sair)
