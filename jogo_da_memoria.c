@@ -297,6 +297,9 @@ int jogarUmaRodada(Jogo *jogo) {
         printf("Errou! -1 ponto\n");
         jogo->pontos--;
     }
+    if (todosOsParesForamEncontrados(jogo)) {
+        return 1;
+    }
     salvarJogoNoArquivo(jogo);
     escolhaNaPausa = esperarEnterOuMenuOuSair();
     return escolhaNaPausa;
