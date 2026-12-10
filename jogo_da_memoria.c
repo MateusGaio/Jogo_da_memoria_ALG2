@@ -30,14 +30,11 @@ void descartarRestoDaLinhaDigitada(void) {
     while (caractere != '\n' && scanf("%c", &caractere) == 1);
 }
 
-// le um inteiro e repete se o usuario digitar letras, devolve -1 no fim da entrada
+// le um inteiro e repete se o usuario digitar letras
 int lerNumeroDigitado(void) {
     int numero, resultadoDoScanf;
     resultadoDoScanf = scanf("%d", &numero);
     while (resultadoDoScanf != 1) {
-        if (resultadoDoScanf == EOF) {
-            return -1;
-        }
         descartarRestoDaLinhaDigitada();
         printf("Digite um numero: ");
         resultadoDoScanf = scanf("%d", &numero);
@@ -252,9 +249,6 @@ int esperarEnterOuMenuOuSair(void) {
             tamanho++;
         }
         resultadoDoScanf = scanf("%c", &caractere);
-    }
-    if (resultadoDoScanf != 1 && tamanho == 0) {
-        return -1;
     }
     if (tamanho == 1 && textoDigitado[0] == '0') {
         return 0;
