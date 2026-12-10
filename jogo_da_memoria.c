@@ -73,7 +73,7 @@ void definirLinhasEColunasPeloTotal(Jogo *jogo, int totalDeCartas) {
 
 // aloca a matriz de cartas linha por linha
 int alocarMatrizDeCartas(Jogo *jogo) {
-    int linha, linhaJaAlocada;
+    int linha;
     jogo->matrizDeCartas = malloc(jogo->linhas * sizeof(Carta *));
     if (jogo->matrizDeCartas == NULL) {
         return 0;
@@ -81,11 +81,6 @@ int alocarMatrizDeCartas(Jogo *jogo) {
     for (linha = 0; linha < jogo->linhas; linha++) {
         jogo->matrizDeCartas[linha] = malloc(jogo->colunas * sizeof(Carta));
         if (jogo->matrizDeCartas[linha] == NULL) {
-            // libera as linhas que ja tinham sido alocadas
-            for (linhaJaAlocada = 0; linhaJaAlocada < linha; linhaJaAlocada++) {
-                free(jogo->matrizDeCartas[linhaJaAlocada]);
-            }
-            free(jogo->matrizDeCartas);
             return 0;
         }
     }
